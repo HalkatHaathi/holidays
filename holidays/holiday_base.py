@@ -531,6 +531,24 @@ class HolidayBase(dict[date, str]):
 
         return dict.__getitem__(self, self.__keytransform__(key))
 
+    def __copy__(self) -> "HolidayBase":
+        """Return a copy of the object with independent mutable state."""
+        cls = self.__class__
+        new = cls.__new__(cls)
+        dict.update(new, self)
+
+        state = self.__getstate__()
+        # Mutable state must not be shared, otherwise lazily populated years
+        # of one object would be treated as populated by the other one.
+        for name in ("categories", "weekend_workdays", "years"):
+            if name in state:
+                state[name] = set(state[name])
+        if isinstance(holidays := state.get("holidays"), list):
+            state["holidays"] = [operand.copy() for operand in holidays]
+        new.__setstate__(state)
+
+        return new
+
     def __getstate__(self) -> dict[str, Any]:
         """Return the object's state for serialization."""
         state = self.__dict__.copy()
@@ -980,7 +998,7 @@ class HolidayBase(dict[date, str]):
         return self.update(*args)
 
     def copy(self):
-        """Return a copy of the object."""
+        """Return a copy of the object with independent mutable state."""
         return copy.copy(self)
 
     def get(self, key: DateLike, default: str | Any = None) -> str | Any:

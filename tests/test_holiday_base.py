@@ -1319,6 +1319,24 @@ class TestStandardMethods(TestCase):
         self.assertNotEqual(hb, hb_xx)
         self.assertNotEqual(hb.copy(), hb_xx.copy())
 
+    def test_copy_independent_state(self):
+        original = CountryStub1()
+        copied = original.copy()
+        self.assertIsNot(original.years, copied.years)
+        self.assertIsNot(original.categories, copied.categories)
+        self.assertIsNot(original.weekend_workdays, copied.weekend_workdays)
+
+        self.assertEqual(original.get("2014-01-01"), "New Year's Day")
+        self.assertNotIn(2014, copied.years)
+        self.assertEqual(copied.get("2014-01-01"), "New Year's Day")
+
+        summed = CountryStub1() + CountryStub2()
+        summed_copy = summed.copy()
+        self.assertIsNot(summed.holidays[0], summed_copy.holidays[0])
+        self.assertIsNot(summed.years, summed_copy.years)
+        self.assertEqual(summed.get("2014-01-01"), "New Year's Day")
+        self.assertEqual(summed_copy.get("2014-01-01"), "New Year's Day")
+
     def test_get(self):
         self.assertEqual(self.hb.get("2014-01-01"), "New Year's Day")
         self.assertIsNone(self.hb.get("2014-01-03"))
